@@ -1,10 +1,3 @@
-"""Select 30 CSI 500 stocks at December 2018 formation.
-
-Run with `python select_csi500.py` in an environment with pandas installed.
-By default, selection uses the formation snapshots and preceding 504 close dates.
-Use `--survival-screen` to compare with a screen based on later prices.
-"""
-
 import argparse
 import random
 from pathlib import Path
@@ -12,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 
-DATA_DIR = Path(__file__).resolve().parent / "data"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"
 FORMATION_DATE = pd.Timestamp("2018-12-31")
 TEST_START = pd.Timestamp("2019-01-02")
 TEST_END = pd.Timestamp("2024-08-30")

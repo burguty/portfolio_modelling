@@ -5,6 +5,7 @@ asttokens==3.0.2
 backports.zstd==1.8.0
 blosc2==4.16.1
 brotli==1.2.1
+catboost==1.2.10
 certifi==2026.11.20
 cloudpickle==3.1.2
 comm==0.2.3
@@ -16,6 +17,7 @@ filelock==4.0.4
 fonttools==4.68.0
 formulaic==1.2.2
 fsspec==2026.9.0
+graphviz==0.21
 h11==0.16.0
 h2==4.4.1
 h5py==3.16.0
@@ -58,6 +60,7 @@ patsy==1.0.3
 pexpect==4.9.0
 pillow==13.0.0
 platformdirs==4.12.0
+plotly==7.2.0
 prompt_toolkit==3.0.53
 psutil==7.2.2
 ptyprocess==0.7.0
