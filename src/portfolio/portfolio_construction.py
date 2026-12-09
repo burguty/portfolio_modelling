@@ -62,14 +62,30 @@ class Config:
         self.__dict__.update(kw)
 
 
-def size_tiers(path):
-    """Small / mid / large: rank the 30 stocks by their average standardised log market cap in the
-    training sample and split into 10 / 10 / 10 (the project's universe is 10 stocks per tier)."""
-    d = np.load(path, allow_pickle=True)
-    i = list(d["feature_names"]).index("log_mcap")
-    values = np.where(d["observed"][:, :, i], d["values"][:, :, i], np.nan)
-    order = pd.Series(np.nanmean(values, axis=0), index=d["assets"]).sort_values()
-    return {name: list(order.index[k:k + 10]) for name, k in (("small", 0), ("mid", 10), ("large", 20))}
+# Official Dec 31, 2018 formation-date CSI 500 size tiers (src/preprocessing/select_csi500.py, seed=4020).
+FORMATION_SIZE_TIERS = {
+    "small": [
+        "600169.SH", "000049.SZ", "600428.SH", "002064.SZ", "000501.SZ",
+        "603000.SH", "000712.SZ", "600580.SH", "600017.SH", "603355.SH",
+    ],
+    "mid": [
+        "600138.SH", "000718.SZ", "002444.SZ", "600597.SH", "002285.SZ",
+        "600729.SH", "000062.SZ", "002463.SZ", "002603.SZ", "603883.SH",
+    ],
+    "large": [
+        "600718.SH", "600507.SH", "002583.SZ", "601718.SH", "600835.SH",
+        "002268.SZ", "002092.SZ", "600098.SH", "002340.SZ", "300001.SZ",
+    ],
+}
+
+
+def size_tiers(assets=None):
+    """Official Dec 31, 2018 formation-date Small / Mid / Large tiers from select_csi500.py."""
+    expected = [t for names in FORMATION_SIZE_TIERS.values() for t in names]
+    if assets is not None and not isinstance(assets, (str, Path)):
+        if set(assets) != set(expected) or len(assets) != len(expected):
+            raise ValueError("Assets do not match the official Dec 2018 30-stock CSI 500 universe.")
+    return {name: list(names) for name, names in FORMATION_SIZE_TIERS.items()}
 
 
 # --------------------------------------------------------------- constraints
@@ -309,8 +325,6 @@ def main():
     p.add_argument("--forecast", default="fama_macbeth", help="Part 1 model used as the return forecast")
     p.add_argument("--covariance", type=Path, default=PROJECT / "data/risk/covariance_forecasts.npz")
     p.add_argument("--cov-model", default=None, help="sample / ledoit_wolf / ewma (default: validation-preferred)")
-    p.add_argument("--characteristics", type=Path,
-                   default=PROJECT / "data/processed/characteristics/train_characteristics.npz")
     p.add_argument("--cap", type=float, default=0.10)
     p.add_argument("--floor", type=float, default=0.005)
     p.add_argument("--tier-band", type=float, default=0.15)
@@ -321,11 +335,11 @@ def main():
     returns = read_returns(a.returns)
     store = np.load(a.covariance, allow_pickle=True)
     model = a.cov_model or str(store["preferred_model"])
-    cov_all, cov_dates = store[model], pd.DatetimeIndex(store["dates"])
+    cov_all, cov_dates = store[model], pd.DatetimeIndex(store["dates"]).astype(returns.index.dtype)
     if list(store["tickers"]) != list(returns.columns) or not cov_dates.equals(returns.index):
         raise ValueError("Covariance forecasts must share tickers and dates with the test returns.")
     cov_pos = {d: i for i, d in enumerate(cov_dates)}
-    tiers = size_tiers(a.characteristics)
+    tiers = size_tiers(returns.columns)
     tier_idx = [np.array([returns.columns.get_loc(t) for t in names]) for names in tiers.values()]
     pred = read_returns(a.predictions_dir / f"{a.forecast}.csv")
 

@@ -17,7 +17,7 @@ store = np.load(P / "data/risk/covariance_forecasts.npz", allow_pickle=True)
 cov_all = store["ledoit_wolf"]
 pos = {d: i for i, d in enumerate(pd.DatetimeIndex(store["dates"]))}
 pred = pd.read_csv(P / "data/predictions/fama_macbeth.csv", index_col=0, parse_dates=True)
-tiers = pc.size_tiers(P / "data/processed/characteristics/train_characteristics.npz")
+tiers = pc.size_tiers(r.columns)
 tidx = [np.array([r.columns.get_loc(t) for t in v]) for v in tiers.values()]
 n = 30
 d = r.index[~r.index.to_period("M").duplicated()][30]          # one arbitrary rebalance month

@@ -18,8 +18,8 @@ Everything below is reproduced by that one script; results are in `data/portfoli
 
 Why: caps and floors stop the optimiser from putting most of the money in one or two stocks and force all 30 names to be held
 (estimation error in 30 stocks is large relative to the signal). The tier band stops an unintended large bet on size.
-Size tiers are recovered by ranking the 30 stocks on their average standardised log market cap in the training sample
-(10 smallest / 10 middle / 10 largest). `data/portfolio/size_tiers.csv` lists them.
+Size tiers use the official December 31, 2018 formation-date CSI 500 tiers from `src/preprocessing/select_csi500.py`
+(10 small / 10 mid / 10 large, `seed=4020`). `data/portfolio/size_tiers.csv` lists them.
 The script checks after every run that all constraints hold at every rebalance.
 
 ## 3. Methods
@@ -46,7 +46,7 @@ Every IC track record uses only data before the rebalance date, is shrunk toward
    optimiser treats them as exact.
 3. **Mean-variance amplifies errors.** The optimiser puts the most weight where forecasts are largest, which is where the error is largest.
    The naive plug-in (`mvo_raw`, long-only) ends up with an effective N of 1.8 stocks, a 71.7% average maximum weight and a -47% maximum drawdown.
-   Constraints fix the concentration, but turnover is still 45% a month.
+   Constraints fix the concentration, but turnover is still 46% a month.
 4. **Team's own evidence.** In `model_comparison.csv` no model beats a forecast of zero on squared error (OOS R-squared vs zero <= 0 for the Fama-MacBeth model,
    and about 0 for the best others).
 
@@ -57,19 +57,19 @@ Hence the design: use risk inputs (reliable) for the core strategies, and bring 
 | Strategy | Ann. return | Ann. vol | Sharpe | Max DD | TE vs 1/N | IR vs 1/N | t-stat of active return | Monthly turnover |
 |---|---|---|---|---|---|---|---|---|
 | equal_weight | 9.1% | 21.5% | 0.52 | -29.4% | - | - | - | 3.4% |
-| gmv | 8.5% | 19.0% | 0.52 | -25.2% | 8.6% | -0.13 | -0.30 | 9.4% |
-| max_diversification | 9.1% | 21.1% | 0.52 | -27.0% | 7.3% | -0.01 | -0.03 | 10.1% |
+| gmv | 8.3% | 19.0% | 0.52 | -25.3% | 8.6% | -0.15 | -0.34 | 9.2% |
+| max_diversification | 9.4% | 21.1% | 0.53 | -26.9% | 7.3% | 0.02 | 0.04 | 10.1% |
 | risk_parity | 9.2% | 20.5% | 0.53 | -27.9% | 2.3% | -0.06 | -0.15 | 4.0% |
-| mvo_raw | 11.8% | 24.0% | 0.58 | -34.7% | 9.6% | 0.31 | 0.72 | 45.1% |
-| black_litterman | 8.5% | 23.1% | 0.47 | -33.1% | 5.8% | -0.04 | -0.09 | 32.0% |
-| black_litterman_monthly_ic | 7.9% | 21.4% | 0.46 | -29.4% | 1.6% | -0.72 | -1.67 | 6.6% |
+| mvo_raw | 10.8% | 24.1% | 0.55 | -34.6% | 9.7% | 0.22 | 0.50 | 46.1% |
+| black_litterman | 8.5% | 23.1% | 0.47 | -33.3% | 5.8% | -0.04 | -0.09 | 31.9% |
+| black_litterman_monthly_ic | 7.9% | 21.4% | 0.46 | -29.4% | 1.5% | -0.80 | -1.86 | 6.7% |
 | active_mvo | 9.4% | 22.0% | 0.52 | -30.2% | 2.6% | 0.13 | 0.31 | 15.7% |
 
 Honest reading:
 - **No strategy beats 1/N with statistical significance** (all |t| < 2 over 68 months). Do not present small Sharpe gaps as skill.
-- The risk-only strategies lower volatility and drawdown (gmv: vol 19.0%, DD -25.2%) but give up return, so Sharpe is about the same as 1/N.
-- `mvo_raw` has the highest Sharpe here, but it is the least reliable result: it needs 45% monthly turnover, a 9.6% tracking error, and its
-  active-return t-stat is 0.7. Its constraint-free version had a -47% drawdown. Transaction costs are not charged in these numbers.
+- The risk-only strategies lower volatility and drawdown (gmv: vol 19.0%, DD -25.3%) but give up return, so Sharpe is about the same as 1/N.
+- `mvo_raw` has the highest Sharpe here, but it is the least reliable result: it needs 46% monthly turnover, a 9.7% tracking error, and its
+  active-return t-stat is 0.5. Its constraint-free version had a -47% drawdown. Transaction costs are not charged in these numbers.
 - Evidence the differences are noise: using a model with *negative* IC (e.g. pca_factor) as the return forecast gives Black-Litterman results as good as or better
   than Fama-MacBeth (`sensitivity_return_model.csv`). If the forecasts carried information, ordering by IC should show up in performance.
 - `active_mvo` information ratio is stable (about 0.13-0.14) for tracking-error budgets from 1% to 6% (`sensitivity_te_budget.csv`), so the result does not depend on the budget I picked.
@@ -79,4 +79,4 @@ Honest reading:
 - The Fama-MacBeth model was chosen as the default because the team's comparison shows the best Pearson IC. That comparison uses the test period, so the model choice is not strictly out of sample. `sensitivity_return_model.csv` shows results for all seven models.
 - Constraint levels (10% cap, 0.5% floor, +-15 pp tier band, 2% TE budget, risk aversion 2.5, tau 0.05) were fixed in advance and not tuned on test results.
 - The 5.7-year test period (68 monthly rebalances) is short; no transaction costs are modelled.
-- Size tiers are inferred from the training-sample market-cap ranking, not read from the original selection file (raw data not in the repo).
+- Size tiers use the official December 31, 2018 formation-date CSI 500 selection tiers (`src/preprocessing/select_csi500.py`, `seed=4020`) rather than training-sample averages, matching the universe selection and Part 4 attribution.
