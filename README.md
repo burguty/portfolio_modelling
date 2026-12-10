@@ -9,7 +9,7 @@ Out-of-sample return forecasting, covariance modeling, portfolio construction, a
 | Data & Part 1 | Universe selection, data preparation, return forecasting | Nikita Sevryukov | `src/preprocessing/prepare_data.ipynb`, `src/return_models/` |
 | Part 2 | Daily covariance estimation and risk diagnostics | Felicia Agnesta | `src/risk_models/risk_model.py`, `src/risk_models/risk_diagnostics.ipynb` |
 | Part 3 | Constrained and long-only portfolio construction | Joanne Marpaung | `src/portfolio/portfolio_construction.py`, `src/portfolio/part3_notes.md` |
-| Part 4 | Out-of-sample performance evaluation, attribution, and frictions | Joshua | `src/evaluation/run_evaluation.py`, `src/evaluation/performance_evaluation.ipynb`, `src/evaluation/part4_notes.md` |
+| Part 4 | Out-of-sample performance evaluation, attribution, and frictions | Joshua Tannery| `src/evaluation/run_evaluation.py`, `src/evaluation/performance_evaluation.ipynb`, `src/evaluation/part4_notes.md` |
 
 ## Universe and Sample Splits
 
