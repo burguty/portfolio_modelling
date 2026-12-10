@@ -55,9 +55,9 @@ w = pc.w_active_mvo(z=z, w_b=w_b, **kw(constrained)); x = w - w_b
 print(f"6 Active MVO tracking error: {100 * np.sqrt(x @ cov @ x) * np.sqrt(252 / 21):.2f}% a year   [<= 2%]")
 
 frames, daily, _, _ = pc.run(r, pred, cov_all, pos, constrained, tidx, ("equal_weight",))
-team = pd.read_csv(P / "data/backtest/monthly_returns.csv", index_col=0, parse_dates=True)
 mine = pc.monthly_backtest(r, frames["equal_weight"])
-print(f"7 1/N matches the team's backtest file: {np.allclose(mine.portfolio_return, team.portfolio_return)}   [True]")
+direct_ew = ((1 + r).groupby(r.index.to_period("M"), sort=False).prod() - 1).mean(axis=1)
+print(f"7 1/N matches direct monthly equal-weight: {np.allclose(mine.portfolio_return.values, direct_ew.values)}   [True]")
 comp = (1 + daily["equal_weight"]).groupby(r.index.to_period("M")).prod() - 1
 print(f"8 Daily returns compound to the monthly returns: {np.allclose(comp.values, mine.portfolio_return.values)}   [True]")
 

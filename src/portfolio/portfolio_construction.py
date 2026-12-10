@@ -36,9 +36,34 @@ import numpy as np
 import pandas as pd
 
 PROJECT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT / "src/models"))
+sys.path.insert(0, str(PROJECT / "src/risk_models"))
 from risk_model import read_returns  # noqa: E402
-from monthly_backtest import monthly_backtest  # noqa: E402
+
+
+def monthly_backtest(returns, weights):
+    """Evaluate portfolio weights reset on the first test trading day of each month."""
+    months = returns.groupby(returns.index.to_period("M"), sort=False)
+    rebalance_dates = pd.DatetimeIndex(
+        [period.index[0] for _, period in months], name="rebalance_date"
+    )
+    if not weights.index.equals(rebalance_dates) or not weights.columns.equals(returns.columns):
+        raise ValueError("Weights must match the first test trading day of each month and ordered tickers.")
+    if not np.allclose(weights.sum(axis=1), 1, rtol=0, atol=1e-8):
+        raise ValueError("Weights must sum to one at each rebalance.")
+
+    records = []
+    for (_, period), (date, allocation) in zip(months, weights.iterrows(), strict=True):
+        asset_returns = (1 + period).prod() - 1
+        records.append({
+            "rebalance_date": date,
+            "period_end": period.index[-1],
+            "trading_days": len(period),
+            "portfolio_return": float(allocation @ asset_returns),
+        })
+
+    results = pd.DataFrame(records).set_index("rebalance_date")
+    results["cumulative_return"] = (1 + results["portfolio_return"]).cumprod() - 1
+    return results
 
 TRADING_DAYS = 252
 MONTH_DAYS = 21
