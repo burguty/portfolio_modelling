@@ -1,7 +1,7 @@
 """Part 3: portfolio construction from the Part 1 return forecasts and Part 2 covariance forecasts.
 
-Weights are reset on the first trading day of each test month (the schedule expected by
-src/models/monthly_backtest.py) using only forecasts dated that day. The forecast for date t is
+Weights are reset on the first trading day of each test month (using the inline monthly_backtest
+helper below) using only forecasts dated that day. The forecast for date t is
 built from data strictly before t, and every quantity estimated from realised returns (the
 forecast's information coefficient) uses completed months only, so there is no look-ahead.
 

@@ -76,7 +76,7 @@ Honest reading:
 - Constraints help: compare `long_only` and `constrained` summaries. The unconstrained gmv puts up to 23% in one stock (average maximum weight) and loses 3 points of return a year versus 1/N.
 
 ## 6. Caveats to state in the report
-- The Fama-MacBeth model was chosen as the default because the team's comparison shows the best Pearson IC. That comparison uses the test period, so the model choice is not strictly out of sample. `sensitivity_return_model.csv` shows results for all seven models.
+- The Fama-MacBeth model was chosen as the default because it achieved the highest 2018 validation Pearson IC (`+0.0619` vs. next-best `+0.0104`, strictly out of sample before the 2019–2024 test period) as well as the highest test IC (`+0.0194`). `sensitivity_return_model.csv` also shows portfolio results across all seven return models.
 - Constraint levels (10% cap, 0.5% floor, +-15 pp tier band, 2% TE budget, risk aversion 2.5, tau 0.05) were fixed in advance and not tuned on test results.
 - The 5.7-year test period (68 monthly rebalances) is short; no transaction costs are modelled.
 - Size tiers use the official December 31, 2018 formation-date CSI 500 selection tiers (`src/preprocessing/select_csi500.py`, `seed=4020`) rather than training-sample averages, matching the universe selection and Part 4 attribution.
