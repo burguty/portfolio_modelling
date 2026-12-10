@@ -1,0 +1,2 @@
+n_strategies_tested,n_boot,avg_block_len,best_strategy_by_delta_sr,max_delta_sharpe,reality_check_pval_onesided_diff,best_strategy_by_t_stat,max_t_stat,reality_check_pval_onesided_t,max_abs_t_stat,reality_check_pval_twosided_abs_t
+7,5000,21.0,mvo_raw,0.05758078102290537,0.7620475904819036,risk_parity,0.3018260028161277,0.8862227554489103,1.6926722302002302,0.3809238152369526
