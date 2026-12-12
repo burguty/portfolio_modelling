@@ -42,6 +42,12 @@ Both upstream inputs fed into the primary Part 3 / Part 4 pipeline were selected
 | `ewma` | Rolling 252d, half-life 63d | -6.910 | -6.661 |
 | `sample` | Rolling 252d | -6.901 | -6.621 |
 
+## Sharpe Ratio Convention
+
+The headline Sharpe ratio is **excess of the risk-free rate** (about 1.65% a year), as reported in Part 4 (`sharpe_rf` in `data/evaluation/tables/scorecard_*.csv`;
+equal-weight 0.44). Part 3's `performance_summary.csv` column `sharpe_ratio` and the Part 1/3 sensitivity tables use a zero risk-free rate (equal-weight 0.52), which is
+about 0.07-0.09 higher for every strategy. Always state which one a number refers to.
+
 ## Setup and Run Commands
 
 Install dependencies from the repository root:
