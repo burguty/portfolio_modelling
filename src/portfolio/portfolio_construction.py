@@ -304,6 +304,7 @@ def summarise(daily, turnover, weights, benchmark):
         out[name] = {
             "annualised_return": wealth.iloc[-1] ** (TRADING_DAYS / len(r)) - 1,
             "annualised_volatility": r.std(ddof=1) * np.sqrt(TRADING_DAYS),
+            # Risk-free rate = 0 here. Part 4 reports the standard Sharpe excess of the risk-free rate (sharpe_rf).
             "sharpe_ratio": r.mean() / r.std(ddof=1) * np.sqrt(TRADING_DAYS),
             "max_drawdown": (wealth / wealth.cummax() - 1).min(),
             "tracking_error_vs_1/N": active.std(ddof=1) * np.sqrt(TRADING_DAYS),

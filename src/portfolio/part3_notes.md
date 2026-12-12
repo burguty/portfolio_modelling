@@ -54,20 +54,26 @@ Hence the design: use risk inputs (reliable) for the core strategies, and bring 
 (Black-Litterman views scaled by evidence, or a tracking-error budget around 1/N), not as raw expected returns.
 
 ## 5. Results (constrained set, Fama-MacBeth forecast, Ledoit-Wolf covariance, 2019-01 to 2024-08)
-| Strategy | Ann. return | Ann. vol | Sharpe | Max DD | TE vs 1/N | IR vs 1/N | t-stat of active return | Monthly turnover |
-|---|---|---|---|---|---|---|---|---|
-| equal_weight | 9.1% | 21.5% | 0.52 | -29.4% | - | - | - | 3.4% |
-| gmv | 8.3% | 19.0% | 0.52 | -25.3% | 8.6% | -0.15 | -0.34 | 9.2% |
-| max_diversification | 9.4% | 21.1% | 0.53 | -26.9% | 7.3% | 0.02 | 0.04 | 10.1% |
-| risk_parity | 9.2% | 20.5% | 0.53 | -27.9% | 2.3% | -0.06 | -0.15 | 4.0% |
-| mvo_raw | 10.8% | 24.1% | 0.55 | -34.6% | 9.7% | 0.22 | 0.50 | 46.1% |
-| black_litterman | 8.5% | 23.1% | 0.47 | -33.3% | 5.8% | -0.04 | -0.09 | 31.9% |
-| black_litterman_monthly_ic | 7.9% | 21.4% | 0.46 | -29.4% | 1.5% | -0.80 | -1.86 | 6.7% |
-| active_mvo | 9.4% | 22.0% | 0.52 | -30.2% | 2.6% | 0.13 | 0.31 | 15.7% |
+| Strategy | Ann. return | Ann. vol | Sharpe (excess of rf) | Sharpe (rf = 0) | Max DD | TE vs 1/N | IR vs 1/N | t-stat of active return | Monthly turnover |
+|---|---|---|---|---|---|---|---|---|---|
+| equal_weight | 9.1% | 21.5% | 0.44 | 0.52 | -29.4% | - | - | - | 3.4% |
+| gmv | 8.3% | 19.0% | 0.43 | 0.52 | -25.3% | 8.6% | -0.15 | -0.34 | 9.2% |
+| max_diversification | 9.4% | 21.1% | 0.45 | 0.53 | -26.9% | 7.3% | 0.02 | 0.04 | 10.1% |
+| risk_parity | 9.2% | 20.5% | 0.45 | 0.53 | -27.9% | 2.3% | -0.06 | -0.15 | 4.0% |
+| mvo_raw | 10.8% | 24.1% | 0.48 | 0.55 | -34.6% | 9.7% | 0.22 | 0.50 | 46.1% |
+| black_litterman | 8.5% | 23.1% | 0.40 | 0.47 | -33.3% | 5.8% | -0.04 | -0.09 | 31.9% |
+| black_litterman_monthly_ic | 7.9% | 21.4% | 0.39 | 0.46 | -29.4% | 1.5% | -0.80 | -1.86 | 6.7% |
+| active_mvo | 9.4% | 22.0% | 0.44 | 0.52 | -30.2% | 2.6% | 0.13 | 0.31 | 15.7% |
+
+**Sharpe convention (use this in the presentation and report).** The headline Sharpe is the one *excess of the risk-free rate*
+(about 1.65% a year), the standard definition, and it is the number Part 4 reports (`sharpe_rf` in
+`data/evaluation/tables/scorecard_constrained.csv`). This Part 3 output (`data/portfolio/*/performance_summary.csv`, column `sharpe_ratio`)
+uses a zero risk-free rate, so it is higher by about 0.07-0.09 for every strategy; the ranking is almost unchanged, but gmv falls slightly
+below 1/N once the risk-free rate is subtracted (0.430 vs 0.439). Both are shown above so the tables in Parts 3 and 4 can be matched.
 
 Honest reading:
 - **No strategy beats 1/N with statistical significance** (all |t| < 2 over 68 months). Do not present small Sharpe gaps as skill.
-- The risk-only strategies lower volatility and drawdown (gmv: vol 19.0%, DD -25.3%) but give up return, so Sharpe is about the same as 1/N.
+- The risk-only strategies lower volatility and drawdown (gmv: vol 19.0%, DD -25.3%) but give up return, so Sharpe is about the same as 1/N (gmv is marginally below it once the risk-free rate is subtracted).
 - `mvo_raw` has the highest Sharpe here, but it is the least reliable result: it needs 46% monthly turnover, a 9.7% tracking error, and its
   active-return t-stat is 0.5. Its constraint-free version had a -47% drawdown. Transaction costs are not charged in these numbers.
 - Evidence the differences are noise: using a model with *negative* IC (e.g. pca_factor) as the return forecast gives Black-Litterman results as good as or better
